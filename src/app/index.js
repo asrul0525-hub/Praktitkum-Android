@@ -11,8 +11,10 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import KartuArtikel from '@/components/KartuArtikel';
 import { LayarError, LayarMemuat } from '@/components/LayarStatus';
+import TombolFilter from '@/components/TombolFilter';
 import { WARNA } from '@/constants/warna';
 import { ambilDaftarArtikel } from '@/lib/api';
+import { muatDisukai, simpanDisukai } from '@/lib/disukai';
 
 export default function Beranda() {
   const router = useRouter();
@@ -21,6 +23,7 @@ export default function Beranda() {
   const [pesanError, setPesanError] = useState('');
   const [disukai, setDisukai] = useState([]);
   const [kataKunci, setKataKunci] = useState('');
+  const [hanyaDisukai, setHanyaDisukai] = useState(false);
   const [urutPopuler, setUrutPopuler] = useState(false);
 
   async function muatArtikel() {
@@ -36,16 +39,25 @@ export default function Beranda() {
     }
   }
 
+  async function muatDisukaiTersimpan() {
+    const tersimpan = await muatDisukai();
+    setDisukai(tersimpan);
+  }
+
   useEffect(() => {
     muatArtikel();
+    muatDisukaiTersimpan();
   }, []);
 
   function ubahSuka(id) {
+    let disukaiBaru;
     if (disukai.includes(id)) {
-      setDisukai(disukai.filter((idArtikel) => idArtikel !== id));
+      disukaiBaru = disukai.filter((idArtikel) => idArtikel !== id);
     } else {
-      setDisukai([...disukai, id]);
+      disukaiBaru = [...disukai, id];
     }
+    setDisukai(disukaiBaru);
+    simpanDisukai(disukaiBaru);
   }
 
   if (memuat) {
@@ -57,11 +69,13 @@ export default function Beranda() {
   }
 
   const kata = kataKunci.toLowerCase();
-  const artikelTersaring = daftarArtikel.filter(
-    (artikel) =>
+  const artikelTersaring = daftarArtikel.filter((artikel) => {
+    const cocokKataKunci =
       artikel.title.toLowerCase().includes(kata) ||
-      artikel.tags.some((tag) => tag.toLowerCase().includes(kata))
-  );
+      artikel.tags.some((tag) => tag.toLowerCase().includes(kata));
+    const cocokDisukai = !hanyaDisukai || disukai.includes(artikel.id);
+    return cocokKataKunci && cocokDisukai;
+  });
 
   const artikelTampil = urutPopuler
     ? [...artikelTersaring].sort((a, b) => b.views - a.views)
@@ -87,6 +101,21 @@ export default function Beranda() {
               <Ionicons name="close-circle" size={20} color={WARNA.teksRedup} />
             </Pressable>
           )}
+        </View>
+
+        <View style={styles.barisFilter}>
+          <TombolFilter
+            label="Semua"
+            ikon="grid-outline"
+            aktif={!hanyaDisukai}
+            onTekan={() => setHanyaDisukai(false)}
+          />
+          <TombolFilter
+            label={`Disukai (${disukai.length})`}
+            ikon="heart"
+            aktif={hanyaDisukai}
+            onTekan={() => setHanyaDisukai(true)}
+          />
         </View>
 
         <View style={styles.barisInfo}>
@@ -127,13 +156,23 @@ export default function Beranda() {
           />
         )}
         ListEmptyComponent={
-          <View style={styles.kosong}>
-            <Ionicons name="search-outline" size={56} color={WARNA.garis} />
-            <Text style={styles.judulKosong}>Artikel tidak ditemukan</Text>
-            <Text style={styles.teksKosong}>
-              Coba kata kunci lain, misalnya "history" atau "magical".
-            </Text>
-          </View>
+          hanyaDisukai && disukai.length === 0 ? (
+            <View style={styles.kosong}>
+              <Ionicons name="heart-outline" size={56} color={WARNA.garis} />
+              <Text style={styles.judulKosong}>Belum ada artikel disukai</Text>
+              <Text style={styles.teksKosong}>
+                Tekan ikon hati pada artikel untuk menyimpannya di sini.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.kosong}>
+              <Ionicons name="search-outline" size={56} color={WARNA.garis} />
+              <Text style={styles.judulKosong}>Artikel tidak ditemukan</Text>
+              <Text style={styles.teksKosong}>
+                Coba kata kunci lain, misalnya "history" atau "magical".
+              </Text>
+            </View>
+          )
         }
       />
     </View>
@@ -174,6 +213,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     color: WARNA.teks,
+  },
+  barisFilter: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
   },
   barisInfo: {
     flexDirection: 'row',
