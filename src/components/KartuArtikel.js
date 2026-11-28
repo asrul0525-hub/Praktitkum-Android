@@ -2,12 +2,17 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { WARNA } from '@/constants/warna';
 
-export default function KartuArtikel({ artikel, disukai, onTekanSuka }) {
+export default function KartuArtikel({
+  artikel,
+  disukai,
+  onTekan,
+  onTekanSuka,
+}) {
   const jumlahSuka = artikel.reactions.likes + (disukai ? 1 : 0);
   const populer = jumlahSuka > 1000;
 
   return (
-    <View style={styles.kartu}>
+    <Pressable style={styles.kartu} onPress={onTekan}>
       <View style={styles.barisAtas}>
         <View style={styles.penulis}>
           <Image
@@ -66,7 +71,7 @@ export default function KartuArtikel({ artikel, disukai, onTekanSuka }) {
           <Text style={styles.teksStat}>{artikel.views}</Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

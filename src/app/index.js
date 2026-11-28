@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -7,15 +7,38 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import KartuArtikel from '@/components/KartuArtikel';
+import { LayarError, LayarMemuat } from '@/components/LayarStatus';
 import { WARNA } from '@/constants/warna';
-import { DAFTAR_ARTIKEL } from '@/data/artikel';
+import { ambilDaftarArtikel } from '@/lib/api';
 
 export default function Beranda() {
+  const router = useRouter();
+  const [daftarArtikel, setDaftarArtikel] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [pesanError, setPesanError] = useState('');
   const [disukai, setDisukai] = useState([]);
   const [kataKunci, setKataKunci] = useState('');
   const [urutPopuler, setUrutPopuler] = useState(false);
+
+  async function muatArtikel() {
+    setMemuat(true);
+    setPesanError('');
+    try {
+      const data = await ambilDaftarArtikel();
+      setDaftarArtikel(data);
+    } catch (error) {
+      setPesanError(error.message);
+    } finally {
+      setMemuat(false);
+    }
+  }
+
+  useEffect(() => {
+    muatArtikel();
+  }, []);
 
   function ubahSuka(id) {
     if (disukai.includes(id)) {
@@ -25,8 +48,16 @@ export default function Beranda() {
     }
   }
 
+  if (memuat) {
+    return <LayarMemuat />;
+  }
+
+  if (pesanError) {
+    return <LayarError pesan={pesanError} onCobaLagi={muatArtikel} />;
+  }
+
   const kata = kataKunci.toLowerCase();
-  const artikelTersaring = DAFTAR_ARTIKEL.filter(
+  const artikelTersaring = daftarArtikel.filter(
     (artikel) =>
       artikel.title.toLowerCase().includes(kata) ||
       artikel.tags.some((tag) => tag.toLowerCase().includes(kata))
@@ -91,6 +122,7 @@ export default function Beranda() {
           <KartuArtikel
             artikel={item}
             disukai={disukai.includes(item.id)}
+            onTekan={() => router.push(`/artikel/${item.id}`)}
             onTekanSuka={() => ubahSuka(item.id)}
           />
         )}
