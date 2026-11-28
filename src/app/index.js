@@ -1,30 +1,42 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import KartuArtikel from '@/components/KartuArtikel';
+import { WARNA } from '@/constants/warna';
+import { DAFTAR_ARTIKEL } from '@/data/artikel';
 
 export default function Beranda() {
   return (
-    <View style={styles.layar}>
-      <Text style={styles.judul}>Selamat datang di Warta! 👋</Text>
-      <Text style={styles.keterangan}>
-        Project tugas Warta siap dikembangkan.
-      </Text>
-    </View>
+    <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
+      <Text style={styles.sapaan}>Halo, selamat datang 👋</Text>
+      <Text style={styles.judul}>Baca artikel pilihanmu</Text>
+
+      <View style={styles.daftar}>
+        {DAFTAR_ARTIKEL.map((artikel) => (
+          <KartuArtikel key={artikel.id} artikel={artikel} />
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   layar: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
+  },
+  isi: {
+    padding: 16,
+  },
+  sapaan: {
+    fontSize: 14,
+    color: WARNA.teksRedup,
   },
   judul: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 8,
+    color: WARNA.teks,
+    marginTop: 4,
+    marginBottom: 16,
   },
-  keterangan: {
-    fontSize: 16,
-    textAlign: 'center',
+  daftar: {
+    flexDirection: 'column',
   },
 });
