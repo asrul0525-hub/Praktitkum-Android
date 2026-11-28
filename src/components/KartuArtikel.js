@@ -1,9 +1,10 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { WARNA } from '@/constants/warna';
 
-export default function KartuArtikel({ artikel }) {
-  const populer = artikel.reactions.likes > 1000;
+export default function KartuArtikel({ artikel, disukai, onTekanSuka }) {
+  const jumlahSuka = artikel.reactions.likes + (disukai ? 1 : 0);
+  const populer = jumlahSuka > 1000;
 
   return (
     <View style={styles.kartu}>
@@ -15,12 +16,25 @@ export default function KartuArtikel({ artikel }) {
           />
           <Text style={styles.namaPenulis}>Penulis #{artikel.userId}</Text>
         </View>
-        {populer && (
-          <View style={styles.lencanaPopuler}>
-            <Ionicons name="flame" size={12} color={WARNA.bintang} />
-            <Text style={styles.teksPopuler}>Populer</Text>
-          </View>
-        )}
+        <View style={styles.aksiKanan}>
+          {populer && (
+            <View style={styles.lencanaPopuler}>
+              <Ionicons name="flame" size={12} color={WARNA.bintang} />
+              <Text style={styles.teksPopuler}>Populer</Text>
+            </View>
+          )}
+          <Pressable
+            style={styles.tombolSuka}
+            onPress={onTekanSuka}
+            hitSlop={8}
+          >
+            <Ionicons
+              name={disukai ? 'heart' : 'heart-outline'}
+              size={20}
+              color={disukai ? WARNA.favorit : WARNA.teksRedup}
+            />
+          </Pressable>
+        </View>
       </View>
 
       <Text style={styles.judul} numberOfLines={2}>
@@ -40,8 +54,12 @@ export default function KartuArtikel({ artikel }) {
 
       <View style={styles.barisStat}>
         <View style={styles.stat}>
-          <Ionicons name="heart-outline" size={16} color={WARNA.favorit} />
-          <Text style={styles.teksStat}>{artikel.reactions.likes}</Text>
+          <Ionicons
+            name={disukai ? 'heart' : 'heart-outline'}
+            size={16}
+            color={WARNA.favorit}
+          />
+          <Text style={styles.teksStat}>{jumlahSuka}</Text>
         </View>
         <View style={styles.stat}>
           <Ionicons name="eye-outline" size={16} color={WARNA.teksRedup} />
@@ -82,6 +100,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: WARNA.teksRedup,
   },
+  aksiKanan: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   lencanaPopuler: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -95,6 +118,14 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: 'bold',
     color: WARNA.bintang,
+  },
+  tombolSuka: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: WARNA.latarGambar,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   judul: {
     fontSize: 17,
